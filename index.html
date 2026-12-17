@@ -249,7 +249,7 @@ function viewToday() {
     else if (a.dayoff) s = `🌴 выходной`;
     const open = S.tasks.filter((t) => t.assignee === a.id && OPEN.includes(t.status)).length;
     return `<div class="row">${ava(a.id, 34)}<div class="grow"><div class="t">${esc(mem(a.id)?.name)}</div><div class="s">${s}</div></div><div class="s" style="text-align:right">${open}<br><span style="font-size:11px">${plural(open,"задача","задачи","задач")}</span></div></div>`;
-  }).join("")}<div class="s" style="margin-top:8px;color:var(--hint);font-size:12.5px">Приход и уход — кнопками 🟢 / 🔴 в чате с ботом (по геолокации).</div></div>`;
+  }).join("")}<div class="s" style="margin-top:8px;color:var(--hint);font-size:12.5px">Приход и уход — кнопками 🟢 / 🔴 в чате с ботом. Голосом тоже можно: «готово», «магазин открыл», «Саидбек завтра до 12 …».</div></div>`;
   // чек-лист
   const R = S.today.routines;
   if (R.length) {
@@ -364,10 +364,17 @@ function closeSheet() {
 }
 $("#sheetBg").onclick = closeSheet;
 
+const QUICK = {
+  task_refuse: ["Нет времени сегодня", "Это не моя зона", "Меня нет на месте"],
+  task_notdone: ["Не успел — сделаю завтра", "Нет товара / материалов", "Клиент не ответил", "Нужна помощь"],
+  task_return: ["Сделано не полностью", "Нужно переделать", "Нет фото / подтверждения"],
+  ship_cancel: ["Клиент отказался", "Нет товара", "Возврат"],
+};
 function askReason(kind, id, title) {
-  openSheet(`<h2>${esc(title)}</h2><textarea id="rs" placeholder="Коротко, одним сообщением"></textarea><div style="margin-top:12px"><button class="btn solid wide" style="padding:12px" id="rsGo">Отправить</button></div>`);
-  setTimeout(() => $("#rs").focus(), 250);
-  $("#rsGo").onclick = () => { const v = $("#rs").value.trim(); if (!v) return toast("Напишите причину", true); act({ do: kind, id, reason: v }); };
+  const q = QUICK[kind] || [];
+  openSheet(`<h2>${esc(title)}</h2>${q.length ? `<div class="chips" id="rsQ" style="margin-bottom:12px">${q.map((r, i) => `<button class="chip" data-i="${i}">${esc(r)}</button>`).join("")}</div>` : ""}<textarea id="rs" placeholder="Или напишите своё — коротко"></textarea><div style="margin-top:12px"><button class="btn solid wide" style="padding:12px" id="rsGo">Отправить</button></div>`);
+  document.querySelectorAll("#rsQ .chip").forEach((b) => b.onclick = () => act({ do: kind, id, reason: q[+b.dataset.i] }));
+  $("#rsGo").onclick = () => { const v = $("#rs").value.trim(); if (!v) return toast("Выберите причину или напишите свою", true); act({ do: kind, id, reason: v }); };
 }
 function shipSent(id) {
   openSheet(`<h2>🚚 Отправлено #${id}</h2><div class="lbl2">Трек-номер или способ (можно пусто)</div><input type="text" id="trk" placeholder="Например: такси, 5512 или Почта KG 123…"><div style="margin-top:14px"><button class="btn solid wide" style="padding:12px" id="tGo">Готово</button></div>`);
