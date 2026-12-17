@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Abdulatif Optom — панель команды</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-secondary-bg-color,#f1f2f6);--card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#fff));
+  --text:var(--tg-theme-text-color,#14161a);--hint:var(--tg-theme-hint-color,#8a8f98);--accent:var(--tg-theme-button-color,#2f7cf6);
+  --accent-text:var(--tg-theme-button-text-color,#fff);--sep:color-mix(in srgb,var(--hint) 22%,transparent);
+  --red:#e5484d;--green:#2fa36b;--amber:#e39b1b;--violet:#7b61ff;--radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:12px 14px 20px}
+.head{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 14px}
+.head h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.3px}
+.head .sub{color:var(--hint);font-size:13px;margin-top:2px}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px;flex:none}
+.card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--hint);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border-radius:var(--radius);padding:12px 13px;position:relative}
+.tile .lbl{font-size:13px;color:var(--hint)}
+.tile .val{font-size:17px;font-weight:650;margin:3px 0 8px}
+.tile .meta{font-size:12px;color:var(--hint);min-height:16px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 13px;border-radius:11px;font-weight:600;font-size:14px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}
+.btn.solid{background:var(--accent);color:var(--accent-text)}
+.btn.red{background:color-mix(in srgb,var(--red) 13%,transparent);color:var(--red)}
+.btn.green{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}
+.btn.ghost{background:color-mix(in srgb,var(--hint) 14%,transparent);color:var(--text)}
+.btn.wide{width:100%}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:var(--radius);padding:11px 12px;text-align:left}
+.stat b{display:block;font-size:22px;font-weight:700}
+.stat span{font-size:12px;color:var(--hint)}
+.stat.warn b{color:var(--red)}
+.row{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid var(--sep)}
+.row:first-of-type{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row .t{font-weight:560}
+.row .s{font-size:13px;color:var(--hint)}
+.check{width:24px;height:24px;border-radius:8px;border:2px solid color-mix(in srgb,var(--hint) 55%,transparent);display:grid;place-items:center;flex:none}
+.check.on{background:var(--green);border-color:var(--green);color:#fff}
+.check.on::after{content:"✓";font-weight:800;font-size:14px}
+.seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px;padding:0 14px}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;padding:7px 13px;border-radius:20px;background:var(--card);font-size:14px;font-weight:560;color:var(--hint)}
+.seg button.on{background:var(--text);color:var(--bg)}
+.seg .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.task{background:var(--card);border-radius:var(--radius);padding:13px 14px;margin-bottom:10px;border-left:4px solid transparent}
+.task.over{border-left-color:var(--red)}
+.task .top{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--hint);margin-bottom:6px;flex-wrap:wrap}
+.task .txt{font-size:15.5px;font-weight:520;white-space:pre-wrap;word-break:break-word}
+.task .reason{margin-top:7px;font-size:13px;color:var(--hint);font-style:italic}
+.task .acts{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.task .acts .btn{flex:1;min-width:120px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;font-size:12px;font-weight:600}
+.b-new{background:color-mix(in srgb,var(--violet) 15%,transparent);color:var(--violet)}
+.b-accepted{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.b-done{background:color-mix(in srgb,var(--amber) 18%,transparent);color:#b07408}
+.b-refused,.b-not_done,.b-cancelled{background:color-mix(in srgb,var(--red) 13%,transparent);color:var(--red)}
+.b-closed,.b-delivered{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}
+.b-sent{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.due{font-weight:600;color:var(--text)}
+.due.over{color:var(--red)}
+.empty{text-align:center;color:var(--hint);padding:34px 10px}
+.empty .e{font-size:38px;margin-bottom:6px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);display:flex;justify-content:space-around;align-items:flex-start;padding:7px 6px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--sep);z-index:10}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--hint);font-weight:560;position:relative}
+.tabs button .i{font-size:21px;line-height:26px;filter:grayscale(1);opacity:.75}
+.tabs button.on{color:var(--accent)}
+.tabs button.on .i{filter:none;opacity:1}
+.tabs .plus{flex:none;width:52px;height:52px;margin-top:-20px;border-radius:50%;background:var(--accent);color:var(--accent-text);font-size:28px;font-weight:400;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 40%,transparent);display:grid;place-items:center}
+.tabs .cnt{position:absolute;top:-2px;left:calc(50% + 6px);background:var(--red);color:#fff;border-radius:9px;font-size:10.5px;min-width:17px;line-height:17px;padding:0 4px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{visibility:hidden;position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1),visibility .25s;z-index:21;max-width:640px;margin:0 auto}
+.sheet.on{transform:none;visibility:visible}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--sep);margin:2px auto 12px}
+.sheet h2{font-size:19px;margin:0 0 12px}
+textarea,input[type=text],input[type=datetime-local]{width:100%;border:0;border-radius:12px;background:var(--bg);color:var(--text);padding:12px;font:inherit;outline:none;resize:none}
+textarea{min-height:84px}
+.lbl2{font-size:13px;color:var(--hint);margin:14px 2px 7px;font-weight:560}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:8px 12px;border-radius:11px;background:var(--bg);font-weight:560;font-size:14px}
+.chip.on{background:var(--accent);color:var(--accent-text)}
+.chip.dis{opacity:.4}
+.ai{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:var(--hint);min-height:20px}
+.ai .spark{color:var(--violet)}
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;background:var(--bg);border-radius:12px;margin-top:14px;font-weight:560}
+.sw{width:44px;height:26px;border-radius:13px;background:color-mix(in srgb,var(--hint) 40%,transparent);position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw.on{background:var(--green)}
+.sw.on::after{left:21px}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:40;transition:transform .25s;max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+.rank{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--sep)}
+.rank:first-of-type{border-top:0}
+.rank .pos{font-size:22px;width:30px;text-align:center}
+.bar{height:7px;border-radius:4px;background:var(--bg);overflow:hidden;margin:6px 0 5px}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.kv{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--hint)}
+.score{font-size:22px;font-weight:750;min-width:44px;text-align:right}
+.hist{margin-top:9px;border-top:1px dashed var(--sep);padding-top:8px;font-size:12.5px;color:var(--hint)}
+.hist div{margin:2px 0}
+.loading{display:grid;place-items:center;height:70vh;color:var(--hint)}
+.spin{width:28px;height:28px;border:3px solid var(--sep);border-top-color:var(--accent);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hidden{display:none!important}
+.refresh{font-size:13px;color:var(--accent);font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading"><div><div class="spin"></div>Загрузка…</div></div></div>
+
+<nav class="tabs hidden" id="tabs">
+  <button data-tab="today" class="on"><span class="i">🏠</span>Сегодня</button>
+  <button data-tab="tasks"><span class="i">📋</span>Задачи<span class="cnt hidden" id="cntTasks"></span></button>
+  <button class="plus" id="plusBtn" aria-label="Новая задача">+</button>
+  <button data-tab="ships"><span class="i">📦</span>Отправки<span class="cnt hidden" id="cntShips"></span></button>
+  <button data-tab="rating"><span class="i">🏆</span>Рейтинг</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "https://puhlgteidlnsxwbjedzr.supabase.co/functions/v1/ish-bot";
+const tg = window.Telegram?.WebApp;
+const DEMO = new URLSearchParams(location.search).has("demo");
+const TZ = 6 * 3600e3;
+let S = null, tab = "today", taskSeg = null, busy = false;
+const COLORS = ["#2f7cf6", "#2fa36b", "#e0782f", "#7b61ff", "#e5484d"];
+
+// ---------- helpers ----------
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const L = (iso) => new Date(new Date(iso).getTime() + TZ);
+const hhmm = (iso) => { const d = L(iso); return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
+const dkey = (iso) => L(iso).toISOString().slice(0, 10);
+const WD = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+const MON = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+function fmtDue(iso) {
+  const now = new Date(), k = dkey(iso);
+  if (k === dkey(now)) return `сегодня ${hhmm(iso)}`;
+  if (k === dkey(new Date(now.getTime() + 864e5))) return `завтра ${hhmm(iso)}`;
+  const d = L(iso);
+  return `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()].slice(0, 3)} ${hhmm(iso)}`;
+}
+function ago(iso) {
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 6e4);
+  if (m < 1) return "только что"; if (m < 60) return `${m} мин назад`;
+  const h = Math.round(m / 60); if (h < 24) return `${h} ч назад`;
+  return `${Math.round(h / 24)} дн назад`;
+}
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
+const mem = (id) => S.members.find((m) => m.id === id);
+const short = (id) => mem(id)?.short ?? "—";
+const colorOf = (id) => COLORS[Math.max(0, S.members.findIndex((m) => m.id === id)) % COLORS.length];
+const ava = (id, size = 38) => `<div class="avatar" style="background:${colorOf(id)};width:${size}px;height:${size}px;font-size:${size * 0.4}px">${esc((short(id) || "?")[0])}</div>`;
+const haptic = (t = "light") => { try { t === "ok" ? tg.HapticFeedback.notificationOccurred("success") : t === "err" ? tg.HapticFeedback.notificationOccurred("error") : tg.HapticFeedback.impactOccurred(t); } catch {} };
+function toast(msg, err = false) {
+  const t = $("#toast"); t.textContent = msg; t.style.background = err ? "var(--red)" : ""; t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600);
+}
+
+// ---------- API ----------
+async function call(api, body) {
+  if (DEMO) return demoCall(api, body);
+  const r = await fetch(`${API}?api=${api}`, {
+    method: "POST", headers: { "content-type": "application/json", "x-init-data": tg?.initData ?? "" }, body: JSON.stringify(body ?? {}),
+  });
+  const j = await r.json().catch(() => ({ ok: false, error: "Нет связи с сервером" }));
+  if (!j.ok) throw new Error(j.error || "Ошибка");
+  return j;
+}
+async function load(quiet = false) {
+  try { S = await call("state"); render(); }
+  catch (e) { if (!quiet) $("#app").innerHTML = `<div class="wrap"><div class="empty"><div class="e">🔒</div>${esc(e.message)}<br><br><button class="btn" onclick="load()">Повторить</button></div></div>`; }
+}
+async function act(body, okMsg) {
+  if (busy) return; busy = true;
+  try {
+    const j = await call("act", body);
+    S = j; haptic("ok"); toast(j.msg || okMsg || "Готово"); closeSheet(); render();
+  } catch (e) { haptic("err"); toast(e.message, true); }
+  finally { busy = false; }
+}
+
+// ---------- задачи: группы ----------
+const OPEN = ["new", "accepted"];
+function groups() {
+  const me = S.me.id, T = S.tasks;
+  return {
+    mine: T.filter((t) => t.assignee === me && OPEN.includes(t.status)),
+    check: T.filter((t) => t.creator === me && ["done", "refused", "not_done"].includes(t.status)),
+    given: T.filter((t) => t.creator === me && t.assignee !== me && OPEN.includes(t.status)),
+    all: T.filter((t) => [...OPEN, "done", "refused", "not_done"].includes(t.status)),
+    closed: T.filter((t) => ["closed", "cancelled"].includes(t.status)),
+  };
+}
+const ST = { new: "Ждёт принятия", accepted: "В работе", done: "Ждёт проверки", refused: "Отказ", not_done: "Не выполнено", closed: "Готово", cancelled: "Отменено", draft: "Черновик" };
+
+// ---------- отрисовка ----------
+function render() {
+  $("#tabs").classList.remove("hidden");
+  document.querySelectorAll(".tabs [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  const g = groups(), need = g.mine.filter((t) => t.status === "new" || t.overdue).length + g.check.length;
+  const c1 = $("#cntTasks"); c1.textContent = need; c1.classList.toggle("hidden", !need);
+  const myShips = S.ships.filter((s) => s.assignee === S.me.id && s.status === "new").length;
+  const c2 = $("#cntShips"); c2.textContent = myShips; c2.classList.toggle("hidden", !myShips);
+  const v = { today: viewToday, tasks: viewTasks, ships: viewShips, rating: viewRating }[tab]();
+  $("#app").innerHTML = `<div class="wrap">${v}</div>`;
+}
+
+function header(title, sub) {
+  return `<div class="head"><div><h1>${title}</h1><div class="sub">${sub}</div></div><button class="refresh" onclick="refresh()">↻ Обновить</button></div>`;
+}
+
+function viewToday() {
+  const now = new Date(), d = L(now), g = groups(), me = S.me.id;
+  const hi = d.getUTCHours() < 12 ? "Доброе утро" : d.getUTCHours() < 18 ? "Добрый день" : "Добрый вечер";
+  let h = header(`${hi}, ${esc(short(me))}`, `${WD[d.getUTCDay()]}, ${d.getUTCDate()} ${MON[d.getUTCMonth()]} · ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`);
+  const over = S.tasks.filter((t) => t.overdue).length;
+  h += `<div class="stats">
+    <button class="stat" onclick="go('tasks','mine')"><b>${g.mine.length}</b><span>мне поручено</span></button>
+    <button class="stat ${g.check.length ? "warn" : ""}" onclick="go('tasks','check')"><b>${g.check.length}</b><span>ждут решения</span></button>
+    <button class="stat ${over ? "warn" : ""}" onclick="go('tasks','all')"><b>${over}</b><span>просрочено</span></button></div>`;
+  // точки
+  h += `<div class="grid2">${["shop", "office"].map((p) => placeTile(p)).join("")}</div>`;
+  // мои срочные
+  const urgent = g.mine.filter((t) => t.status === "new" || t.overdue || (t.due_at && new Date(t.due_at) - now < 3 * 3600e3)).slice(0, 3);
+  if (urgent.length) h += `<div class="card"><h3>🔥 Сейчас важно</h3>${urgent.map((t) => `<div class="row" onclick="openTask(${t.id})"><div class="grow"><div class="t">#${t.id} ${esc(t.text.slice(0, 80))}</div><div class="s">${t.due_at ? `<span class="due ${t.overdue ? "over" : ""}">⏰ ${fmtDue(t.due_at)}</span> · ` : ""}${ST[t.status]}</div></div><span style="color:var(--hint)">›</span></div>`).join("")}</div>`;
+  // команда
+  h += `<div class="card"><h3>Команда сегодня</h3>${S.today.att.map((a) => {
+    let s = `<span class="dot" style="background:var(--hint)"></span>не отметился`;
+    if (a.in_at && a.out_at) s = `<span class="dot" style="background:var(--red)"></span>${hhmm(a.in_at)}–${hhmm(a.out_at)}`;
+    else if (a.in_at) s = `<span class="dot" style="background:var(--green)"></span>на работе с ${hhmm(a.in_at)}${a.place ? ` · ${esc(a.place)}` : ""}`;
+    else if (a.dayoff) s = `🌴 выходной`;
+    const open = S.tasks.filter((t) => t.assignee === a.id && OPEN.includes(t.status)).length;
+    return `<div class="row">${ava(a.id, 34)}<div class="grow"><div class="t">${esc(mem(a.id)?.name)}</div><div class="s">${s}</div></div><div class="s" style="text-align:right">${open}<br><span style="font-size:11px">${plural(open,"задача","задачи","задач")}</span></div></div>`;
+  }).join("")}<div class="s" style="margin-top:8px;color:var(--hint);font-size:12.5px">Приход и уход — кнопками 🟢 / 🔴 в чате с ботом (по геолокации).</div></div>`;
+  // чек-лист
+  const R = S.today.routines;
+  if (R.length) {
+    const mine = R.filter((r) => r.who === S.me.name), others = R.filter((r) => r.who !== S.me.name);
+    const doneN = R.filter((r) => r.done).length;
+    h += `<div class="card"><h3>☑️ Чек-лист · ${doneN}/${R.length}</h3>`;
+    h += mine.map((r) => `<div class="row" onclick="act({do:'routine',id:${r.id}})"><div class="check ${r.done ? "on" : ""}"></div><div class="grow t">${esc(r.text)}</div></div>`).join("");
+    h += others.map((r) => `<div class="row" style="opacity:.7"><div class="check ${r.done ? "on" : ""}"></div><div class="grow"><div class="t">${esc(r.text)}</div><div class="s">${esc(r.who)}</div></div></div>`).join("");
+    h += `</div>`;
+  }
+  return h;
+}
+function placeTile(p) {
+  const x = S.today[p], name = p === "shop" ? "🏪 Магазин" : "🏢 Офис";
+  const open = x.state === "open";
+  let val = `<span class="dot" style="background:var(--hint)"></span>не открыт`, meta = "";
+  if (open) { val = `<span class="dot" style="background:var(--green)"></span>Открыт`; meta = `с ${hhmm(x.opened_at)} · ${esc(short(x.opened_by))}`; }
+  else if (x.state === "close") { val = `<span class="dot" style="background:var(--red)"></span>Закрыт`; meta = `${hhmm(x.opened_at)}–${hhmm(x.at)}`; }
+  const b = open ? `<button class="btn red wide" onclick="confirmPlace('${p}','close')">Закрыть</button>`
+    : x.state === "close" ? `<button class="btn ghost wide" onclick="confirmPlace('${p}','open')">Открыть снова</button>`
+    : `<button class="btn green wide" onclick="confirmPlace('${p}','open')">Открыть</button>`;
+  return `<div class="tile"><div class="lbl">${name}</div><div class="val">${val}</div><div class="meta">${meta}</div><div style="margin-top:8px">${b}</div></div>`;
+}
+function confirmPlace(p, a) {
+  const txt = `${p === "shop" ? "Магазин" : "Офис"} ${a === "open" ? "открыт" : "закрыт"} — отметить сейчас?`;
+  if (tg?.showConfirm && !DEMO) tg.showConfirm(txt, (ok) => ok && act({ do: "place", place: p, action: a }));
+  else if (confirm(txt)) act({ do: "place", place: p, action: a });
+}
+
+function viewTasks() {
+  const g = groups();
+  if (!taskSeg) taskSeg = g.mine.length ? "mine" : g.check.length ? "check" : "all";
+  const segs = [["mine", "Мне", g.mine.filter((t) => t.status === "new" || t.overdue).length], ["check", "Проверить", g.check.length], ["given", "Поручил", 0], ["all", "Все", 0], ["closed", "Готово", 0]];
+  let h = header("Задачи", `${g.all.length} открытых`);
+  h += `<div class="seg">${segs.map(([k, n, c]) => `<button class="${k === taskSeg ? "on" : ""}" onclick="taskSeg='${k}';render()">${n} ${g[k].length ? `<span style="opacity:.6">${g[k].length}</span>` : ""}${c ? `<span class="n">${c}</span>` : ""}</button>`).join("")}</div>`;
+  let list = g[taskSeg];
+  list = [...list].sort((a, b) => (b.overdue - a.overdue) || ((a.due_at ? new Date(a.due_at) : 9e15) - (b.due_at ? new Date(b.due_at) : 9e15)) || b.id - a.id);
+  if (taskSeg === "closed") list.sort((a, b) => new Date(b.closed_at) - new Date(a.closed_at));
+  if (!list.length) {
+    const E = { mine: ["🎉", "Вам ничего не поручено"], check: ["👌", "Нечего проверять"], given: ["📭", "Вы никому не поручали"], all: ["✨", "Открытых задач нет"], closed: ["🗂", "За 3 дня ничего не закрыто"] }[taskSeg];
+    return h + `<div class="empty"><div class="e">${E[0]}</div>${E[1]}<br><br><button class="btn solid" onclick="newTask()">+ Новая задача</button></div>`;
+  }
+  return h + list.map(taskCard).join("");
+}
+function taskCard(t) {
+  const me = S.me.id, isC = t.creator === me, isA = t.assignee === me;
+  const people = t.assignee && t.assignee !== t.creator ? `${esc(short(t.creator))} → <b>${esc(short(t.assignee))}</b>` : t.assignee ? `<b>${esc(short(t.assignee))}</b> себе` : esc(short(t.creator));
+  let h = `<div class="task ${t.overdue ? "over" : ""}"><div class="top"><span>#${t.id}${t.rec ? " 🔁" : ""}</span><span class="badge b-${t.status}">${ST[t.status]}</span><span>${people}</span>`;
+  if (t.due_at && !["closed", "cancelled"].includes(t.status)) h += `<span class="due ${t.overdue ? "over" : ""}">⏰ ${fmtDue(t.due_at)}${t.overdue ? " · просрочено" : ""}</span>`;
+  if (t.need_photo) h += `<span>📷</span>`;
+  h += `</div><div class="txt">${esc(t.text)}</div>`;
+  if (t.reason && ["refused", "not_done", "accepted"].includes(t.status)) h += `<div class="reason">${esc(t.reason)}</div>`;
+  const a = [];
+  if (t.status === "new" && isA) a.push(`<button class="btn green" onclick="act({do:'task_accept',id:${t.id}})">✅ Принять</button>`, `<button class="btn red" onclick="askReason('task_refuse',${t.id},'Причина отказа')">Отказ</button>`);
+  if (t.status === "accepted" && isA) a.push(`<button class="btn solid" onclick="act({do:'task_done',id:${t.id}})">✔️ Выполнено${t.need_photo ? " 📷" : ""}</button>`, `<button class="btn ghost" onclick="askReason('task_notdone',${t.id},'Почему не выполнено?')">Не выполнено</button>`);
+  if (t.status === "done" && isC) a.push(`<button class="btn green" onclick="act({do:'task_ok',id:${t.id}})">👍 Принять работу</button>`, `<button class="btn ghost" onclick="askReason('task_return',${t.id},'Что доделать?')">↩️ Вернуть</button>`);
+  if (["refused", "not_done"].includes(t.status) && isC) a.push(`<button class="btn" onclick="reassign(${t.id})">🔁 Поручить заново</button>`, `<button class="btn red" onclick="act({do:'task_cancel',id:${t.id}})">Закрыть</button>`);
+  if (t.status === "new" && isC && !isA) a.push(`<button class="btn red" onclick="act({do:'task_cancel',id:${t.id}})">Отменить</button>`);
+  if (a.length) h += `<div class="acts">${a.join("")}</div>`;
+  const hist = (t.history || []).filter((x) => x.what);
+  if (hist.length) h += `<details class="hist"><summary>История · ${ago(t.created_at)}</summary>${hist.map((x) => `<div>${hhmm(x.at)} ${dkey(x.at) !== dkey(new Date()) ? L(x.at).getUTCDate() + "." + pad(L(x.at).getUTCMonth() + 1) : ""} · ${esc((x.who || "").split(" ")[0])}: ${esc(x.what)}</div>`).join("")}</details>`;
+  return h + `</div>`;
+}
+function openTask(id) { tab = "tasks"; const t = S.tasks.find((x) => x.id === id); const g = groups(); taskSeg = Object.keys(g).find((k) => g[k].includes(t)) || "all"; render(); }
+function go(t, seg) { tab = t; if (seg) taskSeg = seg; haptic(); render(); window.scrollTo(0, 0); }
+
+function viewShips() {
+  const act0 = S.ships.filter((s) => ["new", "sent"].includes(s.status)), old = S.ships.filter((s) => !["new", "sent"].includes(s.status));
+  let h = header("Отправки", `${act0.length} активных`);
+  h += `<button class="btn solid wide" style="margin-bottom:12px;padding:12px" onclick="newShip()">📦 Новая отправка</button>`;
+  if (!act0.length && !old.length) return h + `<div class="empty"><div class="e">📭</div>Отправок нет</div>`;
+  const SS = { new: "Ждёт отправки", sent: "В пути", delivered: "Доставлено", cancelled: "Отменено" };
+  const card = (s) => {
+    const me = S.me.id, isC = s.creator === me;
+    let x = `<div class="task"><div class="top"><span>#${s.id}</span><span class="badge b-${s.status === "new" ? "new" : s.status}">${SS[s.status]}</span><span>${esc(short(s.creator))}${s.assignee ? ` → <b>${esc(short(s.assignee))}</b>` : ""}</span><span>${ago(s.created_at)}</span></div><div class="txt">${esc(s.text)}</div>`;
+    if (s.track) x += `<div class="reason" style="font-style:normal">🔖 ${esc(s.track)}</div>`;
+    if (s.reason) x += `<div class="reason">${esc(s.reason)}</div>`;
+    const a = [];
+    if (s.status === "new" && !s.assignee && isC) a.push(...S.members.map((m) => `<button class="btn" onclick="act({do:'ship_assign',id:${s.id},who:${m.id}})">👤 ${esc(m.short)}</button>`));
+    if (s.status === "new" && s.assignee) a.push(`<button class="btn solid" onclick="shipSent(${s.id})">🚚 Отправлено</button>`);
+    if (s.status === "sent") a.push(`<button class="btn green" onclick="act({do:'ship_deliver',id:${s.id}})">✅ Доставлено</button>`);
+    if (["new", "sent"].includes(s.status)) a.push(`<button class="btn red" onclick="askReason('ship_cancel',${s.id},'Причина отмены / возврата')">Отмена</button>`);
+    if (a.length) x += `<div class="acts">${a.join("")}</div>`;
+    return x + `</div>`;
+  };
+  h += act0.map(card).join("");
+  if (old.length) h += `<div class="lbl2" style="margin-top:18px">ЗА 3 ДНЯ</div>` + old.map(card).join("");
+  return h;
+}
+
+function viewRating() {
+  const R = S.month.rows, medal = ["🥇", "🥈", "🥉"];
+  let h = header("Рейтинг", `${S.month.name} · баллы до 100`);
+  h += `<div class="card">${R.map((r, i) => {
+    const sc = r.score < 0 ? null : r.score;
+    const col = sc == null ? "var(--hint)" : sc >= 80 ? "var(--green)" : sc >= 60 ? "var(--amber)" : "var(--red)";
+    return `<div class="rank"><div class="pos">${medal[i] ?? "▫️"}</div>${ava(r.id, 36)}<div class="grow" style="flex:1;min-width:0"><div class="t" style="font-weight:600">${esc(mem(r.id)?.name)}</div><div class="bar"><i style="width:${sc ?? 0}%;background:${col}"></i></div>
+      <div class="kv"><span>задачи в срок ${r.ok}/${r.tasks}</span>${r.chk != null ? `<span>чек-лист ${r.chk}%</span>` : ""}<span>дней ${r.days}</span>${r.late != null ? `<span>опозданий ${r.late}</span>` : ""}<span>без ухода ${r.noOut}</span></div></div>
+      <div class="score" style="color:${col}">${sc ?? "—"}</div></div>`;
+  }).join("")}</div><div class="s" style="color:var(--hint);font-size:12.5px;padding:0 4px">50% — задачи в срок · 25% — чек-лист · 25% — приход и уход без опозданий и пропусков.</div>`;
+  return h;
+}
+
+// ---------- шторка ----------
+function openSheet(html) {
+  $("#sheetBody").innerHTML = html; $("#sheet").classList.add("on"); $("#sheetBg").classList.add("on");
+  try { tg.BackButton.show(); } catch {}
+}
+function closeSheet() {
+  $("#sheet").classList.remove("on"); $("#sheetBg").classList.remove("on");
+  try { tg.BackButton.hide(); tg.MainButton.hide(); } catch {}
+}
+$("#sheetBg").onclick = closeSheet;
+
+function askReason(kind, id, title) {
+  openSheet(`<h2>${esc(title)}</h2><textarea id="rs" placeholder="Коротко, одним сообщением"></textarea><div style="margin-top:12px"><button class="btn solid wide" style="padding:12px" id="rsGo">Отправить</button></div>`);
+  setTimeout(() => $("#rs").focus(), 250);
+  $("#rsGo").onclick = () => { const v = $("#rs").value.trim(); if (!v) return toast("Напишите причину", true); act({ do: kind, id, reason: v }); };
+}
+function shipSent(id) {
+  openSheet(`<h2>🚚 Отправлено #${id}</h2><div class="lbl2">Трек-номер или способ (можно пусто)</div><input type="text" id="trk" placeholder="Например: такси, 5512 или Почта KG 123…"><div style="margin-top:14px"><button class="btn solid wide" style="padding:12px" id="tGo">Готово</button></div>`);
+  $("#tGo").onclick = () => act({ do: "ship_sent", id, track: $("#trk").value.trim() });
+}
+function reassign(id) {
+  const t = S.tasks.find((x) => x.id === id);
+  openSheet(`<h2>🔁 Поручить заново</h2><div class="txt" style="margin-bottom:6px">${esc(t.text)}</div><div class="lbl2">Кому</div><div class="chips">${S.members.map((m) => `<button class="chip ${m.ready || m.id === S.me.id ? "" : "dis"}" onclick="act({do:'task_reassign',id:${id},who:${m.id}})">👤 ${esc(m.short)}</button>`).join("")}</div>`);
+}
+
+// ---------- новая задача ----------
+let NT = null, parseTimer = null;
+function newTask() {
+  NT = { text: "", who: null, due: null, dueKey: null, photo: false, touchedWho: false, touchedDue: false, touchedPhoto: false };
+  openSheet(`<h2>Новая задача</h2>
+    <textarea id="ntText" placeholder="Например: Саидбек завтра до 15:00 проверить витрину с фото"></textarea>
+    <div class="ai" id="ntAi"><span class="spark">✦</span><span>Напишите как обычно — имя, срок и «с фото» бот поймёт сам</span></div>
+    <div class="lbl2">Кому</div><div class="chips" id="ntWho"></div>
+    <div class="lbl2">Срок</div><div class="chips" id="ntDue"></div>
+    <input type="datetime-local" id="ntCustom" class="hidden" style="margin-top:8px">
+    <div class="toggle" onclick="NT.photo=!NT.photo;NT.touchedPhoto=true;drawNT()"><span>📷 Нужен фото-отчёт</span><div class="sw" id="ntPh"></div></div>
+    <div style="margin-top:16px"><button class="btn solid wide" style="padding:13px;font-size:15.5px" id="ntGo">Поручить</button></div>`);
+  $("#ntText").oninput = (e) => { NT.text = e.target.value; clearTimeout(parseTimer); parseTimer = setTimeout(smart, 650); drawNT(); };
+  $("#ntCustom").onchange = (e) => { if (e.target.value) { NT.due = new Date(new Date(e.target.value + "Z").getTime() - TZ).toISOString(); NT.dueKey = "custom"; NT.touchedDue = true; drawNT(); } };
+  $("#ntGo").onclick = submitNT;
+  drawNT();
+  setTimeout(() => $("#ntText").focus(), 250);
+}
+function dueOf(k) {
+  const now = new Date(), d0 = Date.UTC(L(now).getUTCFullYear(), L(now).getUTCMonth(), L(now).getUTCDate()) - TZ, close = S.cfg.close * 6e4;
+  if (k === "h1") return new Date(now.getTime() + 36e5).toISOString();
+  if (k === "h3") return new Date(now.getTime() + 3 * 36e5).toISOString();
+  if (k === "td") return new Date(d0 + close - now.getTime() < 30 * 6e4 ? d0 + (23 * 60 + 59) * 6e4 : d0 + close).toISOString();
+  if (k === "tm") return new Date(d0 + 864e5 + close).toISOString();
+  return null;
+}
+function drawNT() {
+  $("#ntWho").innerHTML = S.members.map((m) => `<button class="chip ${NT.who === m.id ? "on" : ""} ${m.ready || m.id === S.me.id ? "" : "dis"}" onclick="NT.who=${m.id};NT.touchedWho=true;drawNT()">${m.id === S.me.id ? "🙋 Себе" : "👤 " + esc(m.short)}</button>`).join("");
+  const opts = [["h1", "1 час"], ["h3", "3 часа"], ["td", "Сегодня"], ["tm", "Завтра"], ["no", "Без срока"], ["custom", "📅 Дата…"]];
+  $("#ntDue").innerHTML = (NT.dueKey === "ai" ? `<button class="chip on">✦ ${fmtDue(NT.due)}</button>` : "") + opts.map(([k, n]) => `<button class="chip ${NT.dueKey === k ? "on" : ""}" onclick="pickDue('${k}')">${k === "custom" && NT.dueKey === "custom" && NT.due ? "📅 " + fmtDue(NT.due) : n}</button>`).join("");
+  $("#ntCustom").classList.toggle("hidden", NT.dueKey !== "custom");
+  $("#ntPh").classList.toggle("on", NT.photo);
+  const ok = NT.text.trim() && NT.who;
+  $("#ntGo").disabled = !NT.text.trim();
+  $("#ntGo").textContent = !NT.who ? "Выберите, кому" : NT.who === S.me.id ? "Взять себе" : `Поручить: ${short(NT.who)}${NT.due ? " · " + fmtDue(NT.due) : ""}`;
+  if (!ok && NT.text.trim()) $("#ntGo").disabled = !NT.who;
+}
+function pickDue(k) {
+  NT.touchedDue = true; NT.dueKey = k;
+  if (k === "custom") { NT.due = null; const el = $("#ntCustom"); el.classList.remove("hidden"); try { el.showPicker(); } catch { el.focus(); } }
+  else NT.due = dueOf(k);
+  haptic(); drawNT();
+}
+async function smart() {
+  const text = NT.text.trim();
+  if (text.length < 5) return;
+  const ai = $("#ntAi");
+  ai.innerHTML = `<span class="spark">✦</span><span>Разбираю…</span>`;
+  try {
+    const { parsed: p } = await call("parse", { text });
+    if (NT.text.trim() !== text) return;
+    const bits = [];
+    if (p.who_id && !NT.touchedWho) { NT.who = p.who_id; bits.push("👤 " + short(p.who_id)); }
+    if (p.due && !NT.touchedDue) { NT.due = p.due; NT.dueKey = "ai"; bits.push("⏰ " + fmtDue(p.due)); }
+    if (p.photo && !NT.touchedPhoto) { NT.photo = true; bits.push("📷 фото"); }
+    NT.clean = p.text;
+    ai.innerHTML = bits.length ? `<span class="spark">✦</span><span>Понял: ${esc(bits.join(" · "))}${S.ai ? " · ИИ" : ""}</span>` : `<span class="spark">✦</span><span>Имя и срок не нашёл — выберите ниже</span>`;
+    drawNT();
+  } catch { ai.innerHTML = ""; }
+}
+function submitNT() {
+  const raw = NT.text.trim();
+  if (!raw) return;
+  if (!NT.who) return toast("Выберите, кому поручить", true);
+  act({ do: "task_new", text: NT.clean && NT.dueKey === "ai" ? NT.clean : (NT.clean || raw), who: NT.who, due: NT.dueKey === "no" ? null : NT.due, photo: NT.photo });
+}
+function newShip() {
+  let who = null;
+  openSheet(`<h2>📦 Новая отправка</h2><textarea id="shT" placeholder="Кому, что, куда, телефон. Например: Бишкек, Айбек 0555 12 34 56, iPhone 13 128 синий, такси"></textarea>
+    <div class="lbl2">Кто отправляет</div><div class="chips" id="shW"></div>
+    <div style="margin-top:16px"><button class="btn solid wide" style="padding:13px" id="shGo">Создать отправку</button></div>`);
+  const draw = () => { $("#shW").innerHTML = S.members.map((m) => `<button class="chip ${who === m.id ? "on" : ""}" data-id="${m.id}">👤 ${esc(m.short)}</button>`).join(""); document.querySelectorAll("#shW .chip").forEach((b) => b.onclick = () => { who = +b.dataset.id; haptic(); draw(); }); };
+  draw();
+  $("#shGo").onclick = () => { const t = $("#shT").value.trim(); if (!t) return toast("Опишите отправку", true); act({ do: "ship_new", text: t, who }); };
+}
+
+async function refresh() { haptic(); toast("Обновляю…"); await load(true); }
+
+// ---------- старт ----------
+document.querySelectorAll(".tabs [data-tab]").forEach((b) => b.onclick = () => go(b.dataset.tab));
+$("#plusBtn").onclick = () => { haptic("medium"); tab === "ships" ? newShip() : newTask(); };
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor("secondary_bg_color"); tg.setBackgroundColor("secondary_bg_color"); } catch {}
+  try { tg.BackButton.onClick(closeSheet); } catch {}
+  tg.onEvent?.("activated", () => load(true));
+}
+setInterval(() => { if (!document.hidden && !$("#sheet").classList.contains("on")) load(true); }, 60000);
+
+// ---------- демо-данные (?demo=1) — только для проверки вида ----------
+function demoCall(api, body) {
+  if (api === "parse") return Promise.resolve({ parsed: { who_id: 3, due: new Date(Date.now() + 864e5).toISOString(), photo: /фото/.test(body.text), text: body.text } });
+  if (api === "act") return Promise.resolve({ ...DEMO_S, msg: "Готово (демо)" });
+  return Promise.resolve(DEMO_S);
+}
+const now0 = Date.now(), iso = (m) => new Date(now0 + m * 6e4).toISOString();
+const DEMO_S = {
+  me: { id: 1, name: "Абдулатиф", role: "owner" }, ai: false, now: iso(0), cfg: { open: 540, close: 1200 },
+  members: [{ id: 1, name: "Абдулатиф", short: "Абдулатиф", ready: true }, { id: 2, name: "Мухаммад Али", short: "Али", ready: true }, { id: 3, name: "Саидбек", short: "Саидбек", ready: true }],
+  today: { shop: { state: "open", at: iso(-95), by: 3, opened_at: iso(-95), opened_by: 3 }, office: { state: null },
+    att: [{ id: 1, in_at: iso(-60), place: "офис" }, { id: 2, dayoff: true }, { id: 3, in_at: iso(-100), place: "магазин" }],
+    routines: [{ id: 1, who: "Абдулатиф", text: "Проверить кассу", done: true }, { id: 2, who: "Абдулатиф", text: "Ответить в Direct", done: false }, { id: 3, who: "Саидбек", text: "Протереть витрину", done: true }] },
+  tasks: [
+    { id: 41, text: "Проверить витрину и выставить новые iPhone 15", status: "accepted", creator: 1, assignee: 3, due_at: iso(-30), overdue: true, need_photo: true, created_at: iso(-300), history: [{ at: iso(-300), who: "Абдулатиф", what: "Поручено: Саидбек" }, { at: iso(-290), who: "Саидбек", what: "Принял" }] },
+    { id: 42, text: "Перевести деньги Зухриддин аке", status: "new", creator: 2, assignee: 1, due_at: iso(120), overdue: false, created_at: iso(-20), history: [] },
+    { id: 43, text: "Снять обзор Samsung S24 для Reels", status: "done", creator: 1, assignee: 2, due_at: iso(300), overdue: false, created_at: iso(-900), history: [] },
+    { id: 44, text: "Отправить чехлы в Джалал-Абад", status: "refused", reason: "Нет в наличии синих", creator: 1, assignee: 3, created_at: iso(-200), history: [] },
+    { id: 39, text: "Закупить плёнки 50 шт", status: "closed", creator: 1, assignee: 3, closed_at: iso(-120), created_at: iso(-2000), history: [] },
+  ],
+  ships: [{ id: 7, text: "Бишкек, Айбек 0555 12 34 56, iPhone 13 128 синий — такси", status: "new", creator: 1, assignee: 3, created_at: iso(-40) }, { id: 6, text: "Ош, Нурлан — AirPods Pro", status: "sent", creator: 2, assignee: 3, track: "Такси 5512", created_at: iso(-300) }],
+  month: { name: "декабрь", rows: [{ id: 3, score: 86, ok: 12, tasks: 14, chk: 91, days: 15, late: 2, noOut: 0 }, { id: 2, score: 74, ok: 6, tasks: 9, chk: 70, days: 13, late: null, noOut: 2 }, { id: 1, score: 68, ok: 3, tasks: 5, chk: null, days: 12, late: null, noOut: 3 }] },
+};
+load();
+</script>
+</body>
+</html>
